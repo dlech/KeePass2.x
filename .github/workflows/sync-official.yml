@@ -1,0 +1,49 @@
+name: Sync official releases
+
+# Imports new upstream KeePass 2.x source releases into the 'official' branch.
+# See .github/scripts/sync_official.py for details.
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only list releases that would be imported
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-official
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tools
+          sparse-checkout: .github/scripts
+
+      - name: Checkout official branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: official
+          path: official
+
+      - name: Import new releases
+        run: |
+          git -C official config user.name "github-actions[bot]"
+          git -C official config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tools/.github/scripts/sync_official.py ${{ inputs.dry-run && '--dry-run' || '' }} official
+
+      - name: Push
+        if: ${{ !inputs.dry-run }}
+        run: |
+          if [ -n "$(git -C official log origin/official..HEAD --oneline)" ]; then
+            git -C official push origin HEAD:official
+          fi
