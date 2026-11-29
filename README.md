@@ -3,7 +3,7 @@ This is an unofficial mirror of the official KeePass2.x source code.
 
 ## Branches
 
-The default branch is `VS2022`. You should be able to clone this branch and build it
+The default branch is `VS2026`. You should be able to clone this branch and build it
 in Visual Studio 2022 with no changes.
 
 The `official` branch contains exactly the official source code that is distributed on
@@ -18,9 +18,9 @@ https://www.nuget.org/packages/KeePass/
 
 ## Changes
 
-The `VS2022` branch tries to keep a minimal diff to the `official` branch. Only
+The `VS2026` branch tries to keep a minimal diff to the `official` branch. Only
 changes required to make it work with newer versions of Visual Studio are made.
-The diff can be seen [here](https://github.com/dlech/KeePass2.x/compare/official...VS2022#files_bucket).
+The diff can be seen [here](https://github.com/dlech/KeePass2.x/compare/official...VS2026#files_bucket).
 
 If you are interested in submitting changes to KeePass 2.x, you can use `git`
 to create a diff and post the patch at https://sourceforge.net/p/keepass/patches/.
