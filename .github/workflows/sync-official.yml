@@ -14,6 +14,7 @@ on:
         default: false
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -53,41 +54,8 @@ jobs:
             echo "new-version=true" >> "$GITHUB_OUTPUT"
           fi
 
-  merge-and-pack:
-    needs: sync
-    if: ${{ needs.sync.outputs.new-version == 'true' }}
-    runs-on: windows-2025-vs2026
-    steps:
-      - name: Checkout VS2026 branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: VS2026
-
-      - name: Fetch official branch
-        run: git fetch origin official:refs/remotes/origin/official
-
-      - name: Merge official branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-ff --no-commit official
-          git rm ./Build/KeePassLib_Distrib/*
-          git diff --stat
-
-      - name: Commit and push merge
-        if: ${{ !inputs.dry-run }}
-        run: |
-          git commit --no-edit
-          git push origin HEAD:VS2026
-
-      - name: Create NuGet package
-        if: ${{ !inputs.dry-run }}
-        run: |
-          ./nuget-pack.bat
-
-      - name: Upload NuGet package
-        if: ${{ !inputs.dry-run }}
-        uses: actions/upload-artifact@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          name: NuGet package
-          path: KeePass.2.*.s?nupkg
+      - name: Dispatch NuGet workflow
+        if: ${{ steps.push.outputs.new-version == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nuget.yml --ref VS2026

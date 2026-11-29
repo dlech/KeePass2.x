@@ -1,0 +1,66 @@
+name: Merge and publish NuGet package
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Check the merge without pushing or publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: merge-and-publish-nuget
+
+jobs:
+  merge-and-publish:
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Checkout VS2026 branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: VS2026
+          fetch-depth: 0
+
+      - name: Fetch official branch
+        run: |
+          git fetch origin official:refs/remotes/origin/official
+          git branch --track official origin/official
+
+      - name: Merge official branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff --no-commit official
+          git rm ./Build/KeePassLib_Distrib/*
+          git diff --stat
+
+      - name: Commit and push merge
+        if: ${{ !inputs.dry-run }}
+        run: |
+          git commit --no-edit
+          git push origin HEAD:VS2026
+
+      - name: Create NuGet package
+        run: ./nuget-pack.bat
+
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NuGet package
+          path: |
+            ./KeePass.2.*.nupkg
+            ./KeePass.2.*.snupkg
+
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: dlech
+
+      - name: Publish NuGet package
+        if: ${{ !inputs.dry-run }}
+        run: dotnet nuget push "KeePass.2.*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
