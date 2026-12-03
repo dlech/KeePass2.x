@@ -4,7 +4,7 @@ This is an unofficial mirror of the official KeePass2.x source code.
 ## Branches
 
 The default branch is `VS2026`. You should be able to clone this branch and build it
-in Visual Studio 2022 with no changes.
+in Visual Studio 2026 with no changes.
 
 The `official` branch contains exactly the official source code that is distributed on
 SourceForge. Some manual changes are required to get this branch to build.
