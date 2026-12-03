@@ -45,7 +45,7 @@ jobs:
           git push origin HEAD:VS2026
 
       - name: Create NuGet package
-        run: ./nuget-pack.ps1
+        run: ./nuget-pack.ps1 KeePass\KeePass_N48.csproj
 
       - name: Upload NuGet package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -56,6 +56,7 @@ jobs:
             ./KeePass.2.*.snupkg
 
       - name: NuGet login
+        if: ${{ !inputs.dry-run }}
         id: nuget-login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
@@ -63,4 +64,8 @@ jobs:
 
       - name: Publish NuGet package
         if: ${{ !inputs.dry-run }}
-        run: dotnet nuget push "KeePass.2.*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "KeePass.2.*.nupkg" --no-symbols --skip-duplicate --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+
+      - name: Publish symbols package
+        if: ${{ !inputs.dry-run }}
+        run: dotnet nuget push "KeePass.2.*.snupkg" --skip-duplicate --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
